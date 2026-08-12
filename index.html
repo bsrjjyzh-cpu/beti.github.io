@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>蓝鹰侦探局 · BETI特工潜能测试</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(160deg, #0a1f2e 0%, #0b2b3f 40%, #0f3b55 100%);
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+      padding: 20px; margin: 0; background-attachment: fixed;
+    }
+    body::before {
+      content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at 20% 30%, rgba(0,180,255,0.05) 0%, transparent 30%),
+                  radial-gradient(circle at 80% 70%, rgba(0,150,210,0.08) 0%, transparent 40%);
+      pointer-events: none;
+    }
+    .container {
+      width: 100%; max-width: 600px; background: rgba(246,250,255,0.95);
+      backdrop-filter: blur(20px); border-radius: 40px;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(100,180,255,0.2);
+      padding: 28px 22px 32px; display: flex; flex-direction: column;
+      position: relative; z-index: 1; border: 1px solid rgba(75,160,230,0.3);
+    }
+    .detective-badge {
+      position: absolute; top: -15px; right: 25px; background: #0f3b55;
+      color: #ffd966; font-size: 12px; padding: 4px 14px; border-radius: 20px;
+      letter-spacing: 2px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      border: 1px solid #6eb5e0;
+    }
+    .header { text-align: center; margin-bottom: 10px; }
+    .logo-row { font-size: 44px; letter-spacing: 4px; filter: drop-shadow(0 6px 8px rgba(0,100,180,0.3)); margin-bottom: 4px; }
+    .title {
+      font-size: 28px; font-weight: 800;
+      background: linear-gradient(180deg, #0b3550 0%, #1d5375 80%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: 2px; margin: 6px 0 2px;
+    }
+    .subtitle {
+      color: #3e6b87; font-weight: 600; font-size: 15px;
+      border-bottom: 1px dashed #b8d3e9; padding-bottom: 12px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .shuffle-hint { font-size: 12px; color: #6b8ca0; text-align: center; margin-bottom: 4px; font-style: italic; }
+    .progress-section { margin: 8px 0 14px; }
+    .progress-bar-bg { height: 10px; background: #d4e1f0; border-radius: 20px; overflow: hidden; width: 100%; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
+    .progress-fill { height: 10px; background: linear-gradient(90deg, #1f6e9c, #3498c7); width: 0%; border-radius: 20px; transition: width 0.3s ease; box-shadow: 0 0 10px #2e95d4; }
+    .question-counter { display: flex; justify-content: space-between; color: #1e4868; font-size: 14px; margin-top: 8px; font-weight: 600; }
+    .card {
+      background: #ffffff; border-radius: 32px; padding: 24px 20px;
+      box-shadow: 0 12px 28px rgba(9,45,75,0.12); margin: 6px 0 16px;
+      border: 1px solid #e7f0fa; position: relative;
+    }
+    .card::before { content: "🔍"; position: absolute; top: -12px; left: 20px; font-size: 22px; opacity: 0.5; }
+    .question-text { font-size: 20px; font-weight: 700; color: #0a3144; margin: 8px 0 24px; line-height: 1.5; text-align: center; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      background: #f4f9ff; border: 1.5px solid #d2e2f5; border-radius: 18px;
+      padding: 15px 16px; font-size: 16px; font-weight: 500; color: #123d52;
+      text-align: left; transition: all 0.2s ease; cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, #f8fcff, #f0f6fe); letter-spacing: 0.2px; word-break: break-word;
+    }
+    .option-btn:hover { background: #e1f0ff; border-color: #2980b9; transform: translateY(-2px); box-shadow: 0 14px 22px -14px rgba(17,102,158,0.3); }
+    .option-btn.selected { background: #daefff; border-color: #1e6fa5; box-shadow: 0 0 0 2px rgba(30,120,180,0.3); }
+    .option-letter {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, #1b5470, #23668a); color: white;
+      font-weight: 700; width: 30px; height: 30px; border-radius: 10px; font-size: 15px; flex-shrink: 0;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .nav-buttons { display: flex; justify-content: space-between; margin-top: 14px; }
+    .nav-btn { background: #eef4fa; border: 1px solid #b1ccdf; padding: 10px 24px; border-radius: 40px; font-weight: 600; color: #13455f; cursor: pointer; font-size: 15px; display: flex; align-items: center; gap: 4px; transition: 0.2s; }
+    .nav-btn:disabled { opacity: 0.4; pointer-events: none; background: #e0e8ef; }
+    .nav-btn:hover:not(:disabled) { background: #d5ebff; border-color: #1e6fa5; }
+    .submit-area { margin-top: 20px; display: flex; justify-content: center; }
+    .primary-btn {
+      background: linear-gradient(115deg, #0b3d57, #176087); border: none;
+      padding: 16px 38px; border-radius: 50px; color: white; font-weight: 700; font-size: 17px;
+      letter-spacing: 1.5px; cursor: pointer; box-shadow: 0 10px 20px -6px rgba(7,60,90,0.5);
+      transition: all 0.25s; display: flex; align-items: center; gap: 8px;
+    }
+    .primary-btn:hover { background: linear-gradient(115deg, #0f4d6e, #1f74a2); transform: translateY(-2px); box-shadow: 0 16px 26px -10px #083049; }
+    .result-card { text-align: center; }
+    .result-badge { font-size: 55px; margin-bottom: 6px; }
+    .dept-name { font-size: 32px; font-weight: 800; color: #06263a; margin: 8px 0 6px; }
+    .dept-desc { color: #1f445e; font-size: 16px; margin: 14px 0; line-height: 1.7; background: #edf5fd; padding: 18px; border-radius: 24px; text-align: left; border-left: 4px solid #1b6b93; }
+    .score-list { text-align: left; margin: 18px 0 8px; background: #f4fafd; border-radius: 20px; padding: 14px 16px; }
+    .score-row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; font-weight: 500; }
+    .dept-label { width: 140px; color: #0a3349; font-weight: 600; }
+    .bar-bg { flex: 1; height: 10px; background: #d4e4f3; border-radius: 20px; margin: 0 12px; overflow: hidden; }
+    .bar-fill { height: 10px; background: linear-gradient(90deg, #1a658b, #379fd0); border-radius: 20px; width: 0%; }
+    .restart-btn { background: white; border: 1px solid #155b7e; color: #155b7e; margin-top: 18px; padding: 12px 28px; border-radius: 30px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+    .restart-btn:hover { background: #d9eeff; }
+    @media (max-width: 450px) {
+      .container { padding: 20px 16px; }
+      .option-btn { padding: 13px 14px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="appContainer"></div>
+<script>
+  (function() {
+    const DEPARTMENTS = {
+      edit: { name: '采编部', emoji: '📝🕵️', desc: '你是蓝鹰侦探局的“密文编译官”！擅长把碎片线索编织成精彩故事，用精准文字与创意排版构筑推文。专题特稿、活动报道，你让每个字都成为有力证据。', traits: '文字敏锐、叙事架构、推文策划' },
+      photo: { name: '摄影部', emoji: '📷🔦', desc: '你是“光影追踪者”，用快门定格决定性瞬间。校园活动纪实、创意拍摄，你善于捕捉细节，用镜头语言无声讲述故事。', traits: '瞬间抓拍、光影构图、视觉叙事' },
+      video: { name: '影像部（DV部）', emoji: '🎬🎥', desc: '作为“行动记录专员”，你负责全程跟拍与影像叙事。从分镜策划到后期剪辑，你用动态画面还原现场，让每一帧都成为独家证据。', traits: '镜头叙事、节奏把控、现场导演' },
+      draw: { name: '视觉中心·手绘部', emoji: '🎨✏️', desc: '你是“侧写绘师”，用画笔复原形象与场景。为推文绘制插图、设计文创周边，让你的观察力通过线条与色彩精准传达。', traits: '形象还原、创意表达、视觉侧写' },
+      tech: { name: '视觉中心·技术部', emoji: '💻🎨', desc: '你是“视觉装备专家”，精通Photoshop、Illustrator等设计软件。制作活动海报、展板、纪念票根，用数字工具将创意变为吸睛的平面作品。', traits: '平面设计、软件熟练、视觉执行' },
+      office: { name: '综合办公室（秘书部）', emoji: '📋🗂️', desc: '你是“指挥中心调度官”，负责统筹全局、调配资源、归档情报。从活动策划到公文流转，确保蓝鹰侦探局高效运转。', traits: '统筹协调、细致可靠、流程管理' },
+      ops: { name: '网运部（网络运营部）', emoji: '📡🌐', desc: '你是“线上情报站负责人”，掌管易班平台运营。失物招领推文、活动报名页面、推文搬运、策划线上小活动（比如这个测试！），你让每一条信息都精准触达校园。', traits: '平台运营、数据洞察、线上策划' }
+    };
+
+    // 50题大题库（所有题目已扩充至5-6个选项）
+    const originalPool = [
+      {
+        question: "侦探局收到匿名投稿，需要做成一期推送，你更想负责哪一环？",
+        options: [
+          { text: "润色稿件，设计吸睛的标题与排版", scores: { edit: 1 } },
+          { text: "拍摄符合主题的配图或创意照片", scores: { photo: 1 } },
+          { text: "为推文手绘一张独特的封面插画", scores: { draw: 1 } },
+          { text: "用Photoshop设计推文头图与分隔符", scores: { tech: 1 } },
+          { text: "同步发布到易班并监测阅读数据", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "校园出现一则“神秘传说”，社长让你带队调查，你会选择？",
+        options: [
+          { text: "用摄像机跟拍采访过程，制作纪录短片", scores: { video: 1 } },
+          { text: "绘制事件相关的人物关系图与场景", scores: { draw: 1 } },
+          { text: "设计调查问卷并分析收集到的情报", scores: { office: 1 } },
+          { text: "通过易班发起话题，收集全校线索", scores: { ops: 1 } },
+          { text: "撰写深度调查报道，还原事件真相", scores: { edit: 1 } },
+          { text: "拍摄现场照片作为关键证据留存", scores: { photo: 1 } }
+        ]
+      },
+      {
+        question: "部门需要制作一篇“防诈骗”警示推文，你更愿意承担？",
+        options: [
+          { text: "搜集案例并撰写警示文案", scores: { edit: 1 } },
+          { text: "拍摄校园内常见诈骗场景的情景再现照片", scores: { photo: 1 } },
+          { text: "手绘骗术流程图解", scores: { draw: 1 } },
+          { text: "设计警示长图与信息图板", scores: { tech: 1 } },
+          { text: "在易班设置防骗知识问答活动", scores: { ops: 1 } },
+          { text: "协调各班级组织主题班会学习", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "侦探局要报道“校园十大歌手”决赛，你会选择哪项任务？",
+        options: [
+          { text: "撰写选手专访稿件与决赛综述", scores: { edit: 1 } },
+          { text: "拍摄舞台精彩瞬间与后台花絮", scores: { photo: 1 } },
+          { text: "录制全程视频并剪辑高光集锦", scores: { video: 1 } },
+          { text: "设计决赛的电子节目单与宣传海报", scores: { tech: 1 } },
+          { text: "手绘决赛选手漫画形象并制作应援图", scores: { draw: 1 } },
+          { text: "在易班平台直播决赛并管理弹幕互动", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "图书馆丢了一本珍贵书籍，需要通过推文寻找线索，你觉得最关键的是？",
+        options: [
+          { text: "撰写充满悬念的寻书启事文案", scores: { edit: 1 } },
+          { text: "拍摄书籍照片和疑似丢失位置的现场", scores: { photo: 1 } },
+          { text: "绘制书籍特征速写，方便辨认", scores: { draw: 1 } },
+          { text: "在易班平台发起寻书接力活动", scores: { ops: 1 } },
+          { text: "设计寻书海报并张贴于图书馆入口", scores: { tech: 1 } }
+        ]
+      },
+      {
+        question: "为“蓝鹰侦探局”设计一张招新海报，你倾向于？",
+        options: [
+          { text: "用Photoshop合成极具视觉冲击力的画面", scores: { tech: 1 } },
+          { text: "手绘社团成员Q版形象作为海报主体", scores: { draw: 1 } },
+          { text: "在海报上撰写一句过目不忘的招新标语", scores: { edit: 1 } },
+          { text: "统筹海报印刷、张贴点位与时间安排", scores: { office: 1 } },
+          { text: "拍摄社团成员照片作为海报素材", scores: { photo: 1 } }
+        ]
+      },
+      {
+        question: "社团需要制作一批毕业纪念明信片，你更想？",
+        options: [
+          { text: "手绘校园风景或地标建筑线稿", scores: { draw: 1 } },
+          { text: "用AI设计明信片版式与烫金效果", scores: { tech: 1 } },
+          { text: "拍摄最具校园特色的四季风光照片", scores: { photo: 1 } },
+          { text: "撰写毕业寄语和暖心文字", scores: { edit: 1 } },
+          { text: "在易班上发起“最美校园瞬间”征集活动", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "校运会需要设计开幕式背景板，你会选择？",
+        options: [
+          { text: "用Photoshop合成运动员与火炬元素", scores: { tech: 1 } },
+          { text: "手绘具有运动感的插画风背景", scores: { draw: 1 } },
+          { text: "拍摄各学院方阵的精彩入场照片", scores: { photo: 1 } },
+          { text: "负责背景板制作的联系与现场搭建协调", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "侦探局要定制一批带有logo的文件夹，你更愿意？",
+        options: [
+          { text: "用AI设计logo的多种应用方案", scores: { tech: 1 } },
+          { text: "绘制logo的初稿草图", scores: { draw: 1 } },
+          { text: "拍摄实物样品并制作使用场景图", scores: { photo: 1 } },
+          { text: "统计各部门需求数量并联系厂家比价", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "为一场大型讲座设计现场导视系统，你觉得最需要？",
+        options: [
+          { text: "设计清晰的路标与方向指示牌", scores: { tech: 1 } },
+          { text: "手绘一些可爱的引导地贴图案", scores: { draw: 1 } },
+          { text: "拍摄现场照片用于后续报道", scores: { photo: 1 } },
+          { text: "提前规划导视点位并安排人员指引", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "需要拍摄一部“校园一天”的延时摄影短片，你更想参与？",
+        options: [
+          { text: "选择最佳拍摄机位并操控相机", scores: { photo: 1 } },
+          { text: "负责后期剪辑与配乐合成", scores: { video: 1 } },
+          { text: "手绘分镜脚本与画面构图示意", scores: { draw: 1 } },
+          { text: "协调拍摄时间段与场地申请", scores: { office: 1 } },
+          { text: "撰写短片文案与旁白", scores: { edit: 1 } },
+          { text: "用AE制作片头与字幕特效", scores: { tech: 1 } }
+        ]
+      },
+      {
+        question: "侦探局准备录制一档校园播客节目，你会选择？",
+        options: [
+          { text: "策划节目主题并撰写采访提纲", scores: { edit: 1 } },
+          { text: "负责录音设备调试与音频后期", scores: { video: 1 } },
+          { text: "设计播客封面与宣传插图", scores: { draw: 1 } },
+          { text: "在易班平台发布并收集听众反馈", scores: { ops: 1 } },
+          { text: "协调嘉宾时间与录制场地", scores: { office: 1 } },
+          { text: "用PS设计音频波形动态效果图", scores: { tech: 1 } }
+        ]
+      },
+      {
+        question: "接到任务要拍摄一组“校园守护者”人物肖像，你更侧重？",
+        options: [
+          { text: "与拍摄对象沟通，捕捉自然表情", scores: { photo: 1 } },
+          { text: "撰写简短有力的配文介绍人物故事", scores: { edit: 1 } },
+          { text: "用视频记录他们的日常工作片段", scores: { video: 1 } },
+          { text: "策划线上“最美守护者”投票活动", scores: { ops: 1 } },
+          { text: "手绘人物速写作为推文配图", scores: { draw: 1 } },
+          { text: "统筹采访拍摄时间表", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "侦探局要制作一部安全教育微电影，你最想担任？",
+        options: [
+          { text: "编剧：构思紧凑的剧情与反转", scores: { edit: 1 } },
+          { text: "导演：指挥演员与摄像，把握节奏", scores: { video: 1 } },
+          { text: "美术：手绘关键场景与道具设计", scores: { draw: 1 } },
+          { text: "后期：制作片头特效与字幕包装", scores: { tech: 1 } },
+          { text: "统筹：安排拍摄日程与人员调度", scores: { office: 1 } },
+          { text: "剧照：拍摄幕后花絮与宣传照", scores: { photo: 1 } }
+        ]
+      },
+      {
+        question: "毕业晚会的视频纪念短片，你更愿意负责哪部分？",
+        options: [
+          { text: "收集四年来的照片素材并分类整理", scores: { photo: 1 } },
+          { text: "剪辑毕业生的采访与祝福视频", scores: { video: 1 } },
+          { text: "手绘毕业纪念册的插画作为视频结尾", scores: { draw: 1 } },
+          { text: "在易班开设“毕业寄语”专栏同步发布", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "易班平台上需要策划一个“早起打卡”活动，你会怎么做？",
+        options: [
+          { text: "撰写活动规则与激励文案", scores: { edit: 1 } },
+          { text: "设计打卡成功的电子勋章与日签图", scores: { tech: 1 } },
+          { text: "在后台配置打卡流程与数据统计", scores: { ops: 1 } },
+          { text: "协调各班级宣传委员推广活动", scores: { office: 1 } },
+          { text: "拍摄清晨校园美景作为打卡背景图", scores: { photo: 1 } },
+          { text: "手绘每日打卡主题插画", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "校园里有人捡到一个U盘交到侦探局，你选择？",
+        options: [
+          { text: "编写失物招领推文并详细描述外观", scores: { edit: 1 } },
+          { text: "拍摄U盘照片作为推文配图", scores: { photo: 1 } },
+          { text: "将招领信息搬运到多个校园平台", scores: { ops: 1 } },
+          { text: "登记失物信息并联系可能的失主", scores: { office: 1 } },
+          { text: "手绘U盘特征速写，方便辨认", scores: { draw: 1 } },
+          { text: "设计失物招领海报张贴于公告栏", scores: { tech: 1 } }
+        ]
+      },
+      {
+        question: "需要为一次线上讲座设置报名页面，你更侧重？",
+        options: [
+          { text: "撰写讲座简介与主讲人介绍", scores: { edit: 1 } },
+          { text: "设计报名页面的视觉风格与头图", scores: { tech: 1 } },
+          { text: "在易班后台搭建报名表单并测试流程", scores: { ops: 1 } },
+          { text: "统计报名人数并及时通知参与者", scores: { office: 1 } },
+          { text: "拍摄主讲人照片或录制预告视频", scores: { photo: 1 } },
+          { text: "手绘讲座主题插画作为页面装饰", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "侦探局官方公众号最近阅读量下降，你会建议？",
+        options: [
+          { text: "优化标题和推送时间，尝试新选题", scores: { edit: 1 } },
+          { text: "增加高质量原创摄影图集内容", scores: { photo: 1 } },
+          { text: "制作一期有趣的街采视频提升互动", scores: { video: 1 } },
+          { text: "分析后台数据，调整推送策略", scores: { ops: 1 } },
+          { text: "策划一场线上投票或福利活动", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "要举办一场“校园摄影大赛”，你更想参与？",
+        options: [
+          { text: "撰写大赛启事与评选规则", scores: { edit: 1 } },
+          { text: "自己也投稿作品参赛", scores: { photo: 1 } },
+          { text: "在易班搭建投稿与投票平台", scores: { ops: 1 } },
+          { text: "负责作品收集、整理与评委联络", scores: { office: 1 } },
+          { text: "制作大赛宣传视频吸引更多投稿", scores: { video: 1 } },
+          { text: "手绘大赛海报与获奖证书模板", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "侦探局要召开全体大会，你希望负责？",
+        options: [
+          { text: "撰写会议议程与主持词", scores: { edit: 1 } },
+          { text: "设计会议背景PPT与席卡", scores: { tech: 1 } },
+          { text: "设置与调试现场音响投影设备", scores: { video: 1 } },
+          { text: "负责签到、记录与后续纪要整理", scores: { office: 1 } },
+          { text: "拍摄会议照片作为内部通讯素材", scores: { photo: 1 } },
+          { text: "手绘会议主题黑板报或欢迎板", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "社团招新面试那天，你更倾向于在哪个岗位？",
+        options: [
+          { text: "为新生现场画一些可爱的小插画吸引人流", scores: { draw: 1 } },
+          { text: "展示部门摄影器材并介绍作品", scores: { photo: 1 } },
+          { text: "播放以往活动视频并现场讲解", scores: { video: 1 } },
+          { text: "负责面试流程引导与时间把控", scores: { office: 1 } },
+          { text: "向新生演示易班平台的功能与活动", scores: { ops: 1 } },
+          { text: "设计面试现场的指示牌与签到表", scores: { tech: 1 } }
+        ]
+      },
+      {
+        question: "需要策划一场毕业季“跳蚤市场”，你更想？",
+        options: [
+          { text: "撰写活动宣传文案与推文", scores: { edit: 1 } },
+          { text: "拍摄现场的热闹场景与好物推荐", scores: { photo: 1 } },
+          { text: "设计统一的摊位招牌与价格标签", scores: { tech: 1 } },
+          { text: "负责场地划分、摊主报名与现场秩序", scores: { office: 1 } },
+          { text: "在易班开设线上二手交易专区", scores: { ops: 1 } },
+          { text: "手绘跳蚤市场地图与指引漫画", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "侦探局要与其他社团联合举办活动，你更关注？",
+        options: [
+          { text: "合作推文的联合署名与内容编排", scores: { edit: 1 } },
+          { text: "拍摄双方社团的互动素材", scores: { photo: 1 } },
+          { text: "设计联名海报与宣传物料", scores: { tech: 1 } },
+          { text: "沟通活动流程、分工与时间节点", scores: { office: 1 } },
+          { text: "录制联合宣传短片", scores: { video: 1 } },
+          { text: "在易班同步宣传并开设联合话题", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "社团需要整理年度档案，你会选择？",
+        options: [
+          { text: "整理所有发布过的推文并制作合集目录", scores: { edit: 1 } },
+          { text: "整理照片与视频素材并归档存储", scores: { photo: 1 } },
+          { text: "设计档案封面与分类标签", scores: { tech: 1 } },
+          { text: "负责统筹分类标准与档案编号", scores: { office: 1 } },
+          { text: "手绘档案盒装饰插画", scores: { draw: 1 } },
+          { text: "搭建线上档案查询入口", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "如果让你设计一份“校园安全地图”，你会如何入手？",
+        options: [
+          { text: "调查并撰写各类安全隐患点说明", scores: { edit: 1 } },
+          { text: "实地拍摄各区域照片作为底图", scores: { photo: 1 } },
+          { text: "手绘一份直观可爱的校园地图", scores: { draw: 1 } },
+          { text: "用AI设计地图的图标与图例系统", scores: { tech: 1 } },
+          { text: "制作成易班轻应用，加入导航功能", scores: { ops: 1 } },
+          { text: "协调保卫处获取安全数据并统筹制作", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "侦探局需要为一场大型活动设计邀请函，你更愿意？",
+        options: [
+          { text: "撰写得体的邀请文案", scores: { edit: 1 } },
+          { text: "拍摄或选取活动主题相关图片作为背景", scores: { photo: 1 } },
+          { text: "手绘精美的花边或装饰元素", scores: { draw: 1 } },
+          { text: "用AI设计整体版式与字体效果", scores: { tech: 1 } },
+          { text: "统筹邀请函发送与回执统计", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "你在团队中遇到意见分歧时，通常会？",
+        options: [
+          { text: "用清晰的文字梳理各方观点", scores: { edit: 1 } },
+          { text: "用图片或示意图辅助说明想法", scores: { photo: 1 } },
+          { text: "画出思维导图帮助理清思路", scores: { draw: 1 } },
+          { text: "提出一个折中方案并协调达成一致", scores: { office: 1 } },
+          { text: "记录讨论过程并整理会议纪要", scores: { video: 1 } },
+          { text: "在线上发起匿名投票收集更多意见", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "需要快速做出一张活动倒计时海报，你的做法是？",
+        options: [
+          { text: "用PS快速合成素材并添加数字特效", scores: { tech: 1 } },
+          { text: "手写艺术字并拍照导入, 快速出图", scores: { draw: 1 } },
+          { text: "选用以前拍摄的活动照片作为背景", scores: { photo: 1 } },
+          { text: "在易班后台设置一个倒计时组件", scores: { ops: 1 } },
+          { text: "撰写倒计时文案并在群内发布", scores: { edit: 1 } },
+          { text: "协调其他成员共同完成紧急任务", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "你认为自己更接近以下哪种工作风格？",
+        options: [
+          { text: "咬文嚼字，追求表达精确", scores: { edit: 1 } },
+          { text: "对画面构图和色彩极为敏感", scores: { photo: 1 } },
+          { text: "享受动手创作，手绘或做手工", scores: { draw: 1 } },
+          { text: "喜欢用设计软件将想法“实现”出来", scores: { tech: 1 } },
+          { text: "条理清晰，善于统筹规划和协调", scores: { office: 1 } },
+          { text: "对数据敏感，喜欢运营和传播分析", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "例会结束后，需要分发一份内部简报，你更擅长？",
+        options: [
+          { text: "提取会议重点，编写简报内容", scores: { edit: 1 } },
+          { text: "拍摄会议现场照片作为配图", scores: { photo: 1 } },
+          { text: "设计简报的版式与页眉页脚", scores: { tech: 1 } },
+          { text: "通过邮件或易班群组发送给全体成员", scores: { ops: 1 } },
+          { text: "记录会议纪要并整理归档", scores: { office: 1 } },
+          { text: "手绘会议卡通纪要增加趣味性", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "侦探局要为一个校园活动招募志愿者，你会？",
+        options: [
+          { text: "撰写招募推文，突出志愿福利", scores: { edit: 1 } },
+          { text: "拍摄往期志愿者风采照片吸引报名", scores: { photo: 1 } },
+          { text: "制作志愿者报名统计表并实时更新", scores: { office: 1 } },
+          { text: "在易班发布招募并开启线上报名通道", scores: { ops: 1 } },
+          { text: "录制招募短视频，用画面感染人心", scores: { video: 1 } },
+          { text: "设计招募海报与宣传单页", scores: { tech: 1 } }
+        ]
+      },
+      {
+        question: "部长让你去采访一位知名校友，你会首先？",
+        options: [
+          { text: "查阅资料，拟定详尽的采访提纲", scores: { edit: 1 } },
+          { text: "准备相机和录音笔等采访设备", scores: { photo: 1 } },
+          { text: "策划采访视频的拍摄方案", scores: { video: 1 } },
+          { text: "提前联系校友办确认时间和地点", scores: { office: 1 } },
+          { text: "手绘校友简笔画作为采访礼物", scores: { draw: 1 } },
+          { text: "在易班征集同学们想提的问题", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "学校想推出一套校园表情包，你会如何参与？",
+        options: [
+          { text: "构思表情包的文案和常用语", scores: { edit: 1 } },
+          { text: "拍摄同学夸张表情作为素材", scores: { photo: 1 } },
+          { text: "手绘原创卡通形象及其变体", scores: { draw: 1 } },
+          { text: "用AI进行规范化和导出处理", scores: { tech: 1 } },
+          { text: "协调表情包审核与发布流程", scores: { office: 1 } },
+          { text: "在易班首发并观察使用数据", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "侦探局要宣传新的失物招领处，你觉得怎么做最有效？",
+        options: [
+          { text: "写一篇详细的失物招领指南推文", scores: { edit: 1 } },
+          { text: "拍摄失物招领处的实景照片", scores: { photo: 1 } },
+          { text: "制作一个短视频演示认领流程", scores: { video: 1 } },
+          { text: "在易班设置失物招领快捷入口", scores: { ops: 1 } },
+          { text: "设计失物招领处外观与标识系统", scores: { tech: 1 } },
+          { text: "协调志愿者值班安排与登记制度", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "如果要你负责蓝鹰通讯社的官方微博，你会？",
+        options: [
+          { text: "策划每日话题与互动文案", scores: { edit: 1 } },
+          { text: "定期发布高质量的原创摄影作品", scores: { photo: 1 } },
+          { text: "制作短视频或动图增加趣味性", scores: { video: 1 } },
+          { text: "分析粉丝数据，制定运营策略", scores: { ops: 1 } },
+          { text: "手绘微博九宫格插画提升视觉", scores: { draw: 1 } },
+          { text: "用PS制作微博封面与配图模板", scores: { tech: 1 } }
+        ]
+      },
+      {
+        question: "为“优秀学生标兵”制作一期专题报道，你更愿意？",
+        options: [
+          { text: "深入采访并撰写人物通讯", scores: { edit: 1 } },
+          { text: "拍摄人物肖像与学习生活场景", scores: { photo: 1 } },
+          { text: "录制一段经验分享视频", scores: { video: 1 } },
+          { text: "设计专题页面的排版与视觉元素", scores: { tech: 1 } },
+          { text: "手绘标兵漫画形象并制作海报", scores: { draw: 1 } },
+          { text: "统筹采访对象联络与发布时间", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "侦探局要组织一次户外采风活动，你更想？",
+        options: [
+          { text: "提前踩点并撰写活动地点介绍", scores: { edit: 1 } },
+          { text: "带领大家进行摄影创作并指导", scores: { photo: 1 } },
+          { text: "组织大家在风景优美处写生", scores: { draw: 1 } },
+          { text: "负责行程安排、交通与餐饮预定", scores: { office: 1 } },
+          { text: "录制活动Vlog记录美好瞬间", scores: { video: 1 } },
+          { text: "在易班发起#蓝鹰采风#话题互动", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "校园广播站想与蓝鹰合作推出可视化广播，你建议？",
+        options: [
+          { text: "为广播节目撰写可视化脚本", scores: { edit: 1 } },
+          { text: "拍摄广播间的工作花絮作为画面", scores: { video: 1 } },
+          { text: "设计动态字幕与节目包装", scores: { tech: 1 } },
+          { text: "在易班平台同步直播并互动", scores: { ops: 1 } },
+          { text: "拍摄主播形象照用于宣传", scores: { photo: 1 } },
+          { text: "手绘节目封面与预告插画", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "如果让你设计一款侦探主题的校园闯关游戏，你更关注？",
+        options: [
+          { text: "编写游戏背景故事与谜题文案", scores: { edit: 1 } },
+          { text: "拍摄关卡提示的视频线索", scores: { video: 1 } },
+          { text: "手绘关卡地图与道具图案", scores: { draw: 1 } },
+          { text: "用软件设计游戏界面与交互流程", scores: { tech: 1 } },
+          { text: "在易班平台发布并管理游戏进程", scores: { ops: 1 } },
+          { text: "统筹游戏测试与现场工作人员调度", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "突然下暴雨，室外活动需要临时改为线上，你会？",
+        options: [
+          { text: "快速撰写线上活动变更通知", scores: { edit: 1 } },
+          { text: "拍摄雨景照片作为通知配图增加代入感", scores: { photo: 1 } },
+          { text: "在易班开启直播通道并通知参与者", scores: { ops: 1 } },
+          { text: "协调各部门迅速调整方案并分工", scores: { office: 1 } },
+          { text: "录制快速说明视频发布到群里", scores: { video: 1 } },
+          { text: "手绘线上活动操作指南漫画", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "要制作一张“校园美食地图”，你选择？",
+        options: [
+          { text: "探店并撰写每家店的推荐文案", scores: { edit: 1 } },
+          { text: "拍摄各餐厅招牌菜的高清照片", scores: { photo: 1 } },
+          { text: "手绘一份可爱的美食分布示意图", scores: { draw: 1 } },
+          { text: "用InDesign设计地图版面并标注位置", scores: { tech: 1 } },
+          { text: "在易班发起“我最爱的食堂窗口”投票", scores: { ops: 1 } },
+          { text: "联系各餐厅获取素材并协调推广", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "侦探局需要为一次社团文化节设计吉祥物，你会？",
+        options: [
+          { text: "构思吉祥物的性格设定与背景故事", scores: { edit: 1 } },
+          { text: "手绘多种造型的吉祥物形象方案", scores: { draw: 1 } },
+          { text: "将选定方案用AI制作标准电子稿", scores: { tech: 1 } },
+          { text: "联系制作方将吉祥物实体化", scores: { office: 1 } },
+          { text: "拍摄吉祥物玩偶的校园打卡照", scores: { photo: 1 } },
+          { text: "制作吉祥物动态表情包预热", scores: { video: 1 } }
+        ]
+      },
+      {
+        question: "部门经费有限，需要采购一批设备，你的建议是？",
+        options: [
+          { text: "撰写详细的设备需求与必要性报告", scores: { edit: 1 } },
+          { text: "用现有设备拍摄样张证明升级必要性", scores: { photo: 1 } },
+          { text: "对比不同型号参数并制作对比图表", scores: { tech: 1 } },
+          { text: "拟定预算方案并多方询价", scores: { office: 1 } },
+          { text: "在易班发起投票征求全员意见", scores: { ops: 1 } },
+          { text: "手绘设备使用场景图辅助说明", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "如果要给新生画一本《校园生活漫画指南》，你负责？",
+        options: [
+          { text: "编写每页的脚本与对话框文字", scores: { edit: 1 } },
+          { text: "拍摄校园实景作为漫画背景参考", scores: { photo: 1 } },
+          { text: "主笔绘制漫画人物与场景", scores: { draw: 1 } },
+          { text: "用排版软件整合图文并输出成品", scores: { tech: 1 } },
+          { text: "统筹印刷数量与发放渠道", scores: { office: 1 } },
+          { text: "制作配套讲解视频发布到易班", scores: { video: 1 } }
+        ]
+      },
+      {
+        question: "侦探局截获一份加密情报，需要解码并公开，你会？",
+        options: [
+          { text: "破译后撰写成通俗易懂的通报", scores: { edit: 1 } },
+          { text: "拍摄情报原件作为独家证据配图", scores: { photo: 1 } },
+          { text: "录制解密过程的纪实短片", scores: { video: 1 } },
+          { text: "在易班发布解码挑战，邀请全校参与", scores: { ops: 1 } },
+          { text: "手绘情报加密原理示意图", scores: { draw: 1 } },
+          { text: "设计情报解密专属版面与图标", scores: { tech: 1 } }
+        ]
+      },
+      {
+        question: "你被指派为“卧底特工”，潜入其他社团调研，你更依赖？",
+        options: [
+          { text: "用文字详尽记录所见所闻", scores: { edit: 1 } },
+          { text: "用微型相机偷拍关键文件（合法范围内）", scores: { photo: 1 } },
+          { text: "绘制对方社团的组织架构草图", scores: { draw: 1 } },
+          { text: "使用数据分析对方线上宣传特点", scores: { ops: 1 } },
+          { text: "录制对方活动流程作为参考", scores: { video: 1 } },
+          { text: "制定详细卧底计划并定期汇报", scores: { office: 1 } }
+        ]
+      },
+      {
+        question: "侦探局档案室需要数字化升级，你会选择？",
+        options: [
+          { text: "将纸质档案转录为电子文档并校对", scores: { edit: 1 } },
+          { text: "拍摄所有档案的高清照片存档", scores: { photo: 1 } },
+          { text: "设计档案管理系统的界面与流程", scores: { tech: 1 } },
+          { text: "建立线上档案查询与借阅系统", scores: { ops: 1 } },
+          { text: "统筹数字化进度并分配任务", scores: { office: 1 } },
+          { text: "手绘档案分类标签与指引图", scores: { draw: 1 } }
+        ]
+      },
+      {
+        question: "最后，你觉得自己在侦探局中最像哪个角色？",
+        options: [
+          { text: "智囊：出谋划策，提供文字战术", scores: { edit: 1 } },
+          { text: "侦察兵：深入一线，带回关键影像", scores: { photo: 1 } },
+          { text: "侧写师：用画笔还原嫌犯与场景", scores: { draw: 1 } },
+          { text: "装备专家：提供一切技术支持与设计", scores: { tech: 1 } },
+          { text: "指挥官：统筹全局，冷静调度", scores: { office: 1 } },
+          { text: "情报官：掌管所有信息渠道与传播", scores: { ops: 1 } }
+        ]
+      },
+      {
+        question: "如果要为“蓝鹰侦探局”拍一部宣传片，你最想承担？",
+        options: [
+          { text: "编写剧本与旁白", scores: { edit: 1 } },
+          { text: "担任主演或摄影师", scores: { photo: 1 } },
+          { text: "导演并指导拍摄", scores: { video: 1 } },
+          { text: "制作特效与片头动画", scores: { tech: 1 } },
+          { text: "统筹拍摄计划与后勤", scores: { office: 1 } },
+          { text: "在易班独家首播并收集反馈", scores: { ops: 1 } }
+        ]
+      }
+    ];
+
+    // 随机打乱
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // 抽取20题并确保比例均衡
+    function selectBalancedQuestions(pool, count) {
+      const maxAttempts = 200;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const shuffled = shuffleArray([...pool]);
+        const selected = shuffled.slice(0, count);
+        const deptCounts = { edit:0, photo:0, video:0, draw:0, tech:0, office:0, ops:0 };
+        selected.forEach(q => {
+          q.options.forEach(opt => {
+            Object.keys(opt.scores).forEach(dept => {
+              if (deptCounts.hasOwnProperty(dept)) deptCounts[dept]++;
+            });
+          });
+        });
+        const counts = Object.values(deptCounts);
+        const min = Math.min(...counts);
+        const max = Math.max(...counts);
+        if (min >= 8 && max - min <= 5) {
+          return selected;
+        }
+      }
+      return pool.slice(0, count);
+    }
+
+    let questions = selectBalancedQuestions(originalPool, 20);
+
+    let currentQuestionIndex = 0;
+    let answers = new Array(questions.length).fill(null);
+    let finished = false;
+    const container = document.getElementById('appContainer');
+
+    function calculateTotalScores() {
+      const total = { edit:0, photo:0, video:0, draw:0, tech:0, office:0, ops:0 };
+      answers.forEach(ans => {
+        if (ans) Object.keys(ans).forEach(d => { if (total.hasOwnProperty(d)) total[d] += ans[d]; });
+      });
+      return total;
+    }
+
+    function getTopDepartments(scores) {
+      const max = Math.max(...Object.values(scores));
+      return max === 0 ? [] : Object.keys(scores).filter(d => scores[d] === max);
+    }
+
+    function render() {
+      if (finished) { renderResult(); return; }
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestionIndex];
+      const selectedScores = answers[currentQuestionIndex];
+      const progress = (currentQuestionIndex / questions.length) * 100;
+      let optionsHtml = '';
+      q.options.forEach((opt, idx) => {
+        const letter = String.fromCharCode(65 + idx);
+        const isSelected = selectedScores && JSON.stringify(selectedScores) === JSON.stringify(opt.scores);
+        optionsHtml += `<div class="option-btn ${isSelected ? 'selected' : ''}" data-option-index="${idx}"><span class="option-letter">${letter}</span><span>${opt.text}</span></div>`;
+      });
+      const html = `
+        <div class="detective-badge">🕵️ 案件编号 #BETI</div>
+        <div class="header"><div class="logo-row">🦅🔍</div><div class="title">蓝鹰侦探局</div><div class="subtitle">📋 BETI特工潜能测试</div><div class="shuffle-hint">🔀 已从50题情报库中随机抽取20题，请凭直觉选择</div></div>
+        <div class="progress-section"><div class="progress-bar-bg"><div class="progress-fill" style="width: ${progress}%;"></div></div><div class="question-counter"><span>📌 线索 ${currentQuestionIndex + 1}/${questions.length}</span><span>🔎 ${Math.round(progress)}%</span></div></div>
+        <div class="card"><div class="question-text">${q.question}</div><div class="options" id="optionsContainer">${optionsHtml}</div></div>
+        <div class="nav-buttons">
+          <button class="nav-btn" id="prevBtn" ${currentQuestionIndex === 0 ? 'disabled' : ''}>◂ 上一线索</button>
+          <button class="nav-btn" id="nextBtn" ${currentQuestionIndex === questions.length - 1 ? 'style="display:none;"' : ''}>下一线索 ▸</button>
+        </div>
+        ${currentQuestionIndex === questions.length - 1 ? `<div class="submit-area"><button class="primary-btn" id="submitBtn">🔓 解锁我的特工档案</button></div>` : ''}
+      `;
+      container.innerHTML = html;
+      attachEvents();
+    }
+
+    function attachEvents() {
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          const idx = parseInt(this.dataset.optionIndex);
+          selectOption(idx);
+        });
+      });
+      document.getElementById('prevBtn')?.addEventListener('click', () => { if (currentQuestionIndex > 0) { currentQuestionIndex--; render(); } });
+      document.getElementById('nextBtn')?.addEventListener('click', () => { if (currentQuestionIndex < questions.length - 1) { currentQuestionIndex++; render(); } });
+      document.getElementById('submitBtn')?.addEventListener('click', () => {
+        const unanswered = answers.findIndex(a => a === null);
+        if (unanswered !== -1) {
+          alert(`⚠️ 你还有未收集的线索（第 ${unanswered+1} 题），请完成所有题目再解锁档案。`);
+          currentQuestionIndex = unanswered;
+          render();
+          return;
+        }
+        finished = true;
+        render();
+      });
+    }
+
+    function selectOption(idx) {
+      const q = questions[currentQuestionIndex];
+      answers[currentQuestionIndex] = Object.assign({}, q.options[idx].scores);
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        render();
+      } else {
+        render();
+      }
+    }
+
+    function renderResult() {
+      const scores = calculateTotalScores();
+      const top = getTopDepartments(scores);
+      const maxScore = Math.max(...Object.values(scores), 1);
+      const order = ['edit','photo','video','draw','tech','office','ops'];
+      let list = '';
+      order.forEach(k => {
+        const d = DEPARTMENTS[k];
+        const p = (scores[k] / maxScore) * 100;
+        list += `<div class="score-row"><span class="dept-label">${d.emoji} ${d.name}</span><div class="bar-bg"><div class="bar-fill" style="width:${p}%;"></div></div><span style="min-width:28px; text-align:right; font-weight:700;">${scores[k]}</span></div>`;
+      });
+      let rec = '';
+      if (top.length === 1) {
+        const d = DEPARTMENTS[top[0]];
+        rec = `<div class="result-badge">${d.emoji}</div><div class="dept-name">${d.name}</div><div class="dept-desc">${d.desc}</div><p style="color:#1e4868; margin-top:8px; font-weight:500;">🧬 核心特质：${d.traits}</p>`;
+      } else {
+        const names = top.map(k => DEPARTMENTS[k].name).join(' 与 ');
+        rec = `<div class="result-badge">🦅✨</div><div class="dept-name">${names}</div><div class="dept-desc">你展现出多维特工天赋！以上部门均高度匹配你的潜能。蓝鹰支持<strong>双部门</strong>身份，你可以优先考虑这些方向，解锁更多可能。</div>`;
+      }
+      const html = `
+        <div class="detective-badge">📁 档案解密</div>
+        <div class="header"><div class="logo-row">🦅🔓</div><div class="title">特工潜能报告</div><div class="subtitle">BETI 分析完成</div></div>
+        <div class="card result-card">${rec}</div>
+        <div class="score-list"><h3 style="margin:0 0 8px; color:#0a3144;">📊 部门适配指数</h3>${list}</div>
+        <div style="display:flex; justify-content:center; margin-top:16px;"><button class="restart-btn" id="restartBtn">🔄 重新侦测</button></div>
+        <p style="text-align:center; color:#517a94; margin-top:20px; font-size:14px; line-height:1.6;">💙 蓝鹰通讯社 · 七个部门等你加入<br>采编部 | 摄影部 | 影像部 | 视觉中心·手绘部 | 视觉中心·技术部 | 综合办公室 | 网运部</p>
+      `;
+      container.innerHTML = html;
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        questions = selectBalancedQuestions(originalPool, 20);
+        answers = new Array(questions.length).fill(null);
+        currentQuestionIndex = 0;
+        finished = false;
+        render();
+      });
+    }
+
+    render();
+  })();
+</script>
+</body>
+</html>
